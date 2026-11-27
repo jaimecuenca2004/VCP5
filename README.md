@@ -6,24 +6,24 @@
 Para reproducir el entorno de ejecución hace falta instalar lo siguiente:
 
 pip install numpy pandas matplotlib opencv-python==4.12.0.88
+
 pip install scikit-learn scikit-image joblib
+
 pip install mediapipe tensorflow tf-keras deepface
 
 ## Objetivos y Enfoque del Proyecto
 
 Siguiendo el planteamiento de la práctica, el flujo de trabajo se ha estructurado en tres bloques principales:
 1. **Entrenamiento de un modelo biométrico propio:** Adaptación del pipeline de clasificación visto en clase (VC_P5_eigenfaces_handcrafted_kfold) al reconocimiento de **7 expresiones faciales** (*angry, disgust, fear, happy, neutral, sad, surprise*).
-2. **Prototipo interactivo en tiempo real:** Adaptación del modelo entrenado con **MediaPipe `FaceLandmarker`** para generar filtros visuales y sistemas de partículas reactivos según la emoción detectada en vivo.
-3. **Estudio comparativo ampliado:** Comparativa de rendimiento, precisión y tiempos de inferencia entre el modelo clásico seleccionado (**HOG + SVM**), una **Red Neuronal Convolucional (CNN)** entrenada desde cero y el modelo preentrenado **`DeepFace.analyze`**.
+2. **Prototipo interactivo en tiempo real:** Adaptación del modelo entrenado con **MediaPipe FaceLandmarker** para generar filtros visuales y sistemas de partículas reactivos según la emoción detectada en vivo.
+3. **Estudio comparativo ampliado:** Comparativa de rendimiento, precisión y tiempos de inferencia entre el modelo clásico seleccionado (**HOG + SVM**), una **Red Neuronal Convolucional (CNN)** entrenada desde cero y el modelo preentrenado **DeepFace.analyze**.
 
 ## Arquitectura y Desarrollo del Código
-
-El notebook principal está organizado en **6 celdas secuenciales**:
 
 ### 1. Librerías y Extractores de Características
 Para abordar el reconocimiento de emociones sin depender inicialmente de redes profundas pesadas, partimos de la **arquitectura y el pipeline de descriptores locales trabajados en clase**, reutilizando y adaptando su estructura base a las particularidades de nuestro problema de clasificación facial de 7 emociones:
 
-* **LBP (*Local Binary Patterns* — lbphist y GetLBP):** Siguiendo el enfoque visto en clase, dividimos cada rostro en una cuadrícula regular de celdas y calculamos patrones binarios locales comparando cada píxel con sus 8 vecinos ($R=1, P=8$). Al emplear el método uniforme (nri_uniform, con 59 *bins* por celda), concatenamos los histogramas espaciales para capturar las microtexturas de la piel y pequeñas arrugas de expresión (como las que se forman alrededor de los ojos al sonreír o en el entrecejo al fruncir el ceño).
+* **LBP (*Local Binary Patterns* — lbphist y GetLBP):** Siguiendo el enfoque visto en clase, dividimos cada rostro en una cuadrícula regular de celdas y calculamos patrones binarios locales comparando cada píxel con sus 8 vecinos. Al emplear el método uniforme, concatenamos los histogramas espaciales para capturar las microtexturas de la piel y pequeñas arrugas de expresión (como las que se forman alrededor de los ojos al sonreír o en el entrecejo al fruncir el ceño).
 * **HOG (*Histogram of Oriented Gradients* — GetHOG):** Complementando la textura, aplicamos el descriptor HOG sobre la misma rejilla espacial (8 orientaciones y normalización de bloque L1). Este bloque resulta clave porque resume la dirección e intensidad de los bordes, permitiéndonos modelar de forma robusta la geometría macroscópica de los rasgos faciales —la curvatura de la boca, la apertura ocular o la inclinación de las cejas— con gran tolerancia a cambios leves de iluminación.
 * **Normalización, Búsqueda de Hiperparámetros y Clasificación (GetPredictions y GetPredictionsandProbs):** Adaptamos las funciones de entrenamiento y evaluación de clase para construir un flujo completamente automatizado:
   * **Escalado estricto:** Antes de entrenar, normalizamos los vectores de características al rango $[0, 1]$ mediante MinMaxScaler (ajustándolo únicamente sobre el conjunto de entrenamiento para evitar cualquier fuga de datos hacia el test).
