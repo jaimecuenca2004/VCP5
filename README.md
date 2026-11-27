@@ -42,7 +42,7 @@ En esta celda preparamos todo el conjunto de datos de entrenamiento siguiendo el
 * **Estadísticas por consola:** Antes de pasar a extraer descriptores, imprimimos el número total de muestras cargadas, la dimensión de cada vector (2.304), el número de clases (7) y el recuento exacto de imágenes por emoción (samples per class) para verificar que el reparto está equilibrado.
 * **Muestreo visual con Matplotlib:** Por último, recorremos las 7 clases y dibujamos una cuadrícula con **3 imágenes por emoción** (reconstruyendo cada vector de 2.304 valores de vuelta a $48 \times 48$ con .reshape(height, width)). Esto nos sirve como control de calidad rápido para asegurarnos de que las etiquetas coinciden con las caras y que no se ha colado ninguna imagen corrupta o mal recortada.
 
-### 3. Validación Cruzada y Comparativa de Modelos Clásicos (Celda 3)
+### 3. Validación Cruzada y Comparativa de Modelos Clásicos
 Antes de quedarnos con un modelo definitivo, en esta celda montamos un experimento completo para comprobar qué descriptor visual y qué clasificador funcionan mejor con nuestro dataset de emociones.
 
 #### ¿Cómo se organiza la prueba?
@@ -85,7 +85,7 @@ Tras evaluar los distintos extractores de características y clasificadores medi
   <em><b>Figura 2:</b> Precisión media y sensibilidad media de los modelos entrenados.</em>
 </p>
 
-### 4. Entrenamiento Final y Exportación del Modelo (Celda 4)
+### 4. Entrenamiento Final y Exportación del Modelo
 * **Transición de validación a producción (80/20 $\rightarrow$ 100%):** Durante la fase experimental anterior (*5-Fold Cross-Validation*), el conjunto de datos se dividía en particiones del **80% para entrenamiento y 20% para validación** en cada iteración con el fin de evaluar objetivamente qué descriptor y clasificador generalizaban mejor sin sobreajuste. Una vez comprobado que **HOG + SVM** ofrece el mejor equilibrio entre precisión y velocidad de inferencia, se descartan las particiones de prueba y se entrena el modelo definitivo utilizando el **100% de las muestras disponibles** para maximizar su capacidad de aprendizaje antes de llevarlo a tiempo real.
 * **Ajuste y serialización:** Se realiza una búsqueda de los mejores hiperparámetros (GridSearchCV sobre C y gamma) activando probability=True y class_weight='balanced'. Finalmente, el normalizador (MinMaxScaler), el clasificador entrenado (SVC), las etiquetas y las dimensiones de la rejilla ($6\times6$, $48\times48$) se empaquetan mediante joblib en el archivo **modelo_emociones_hog.pkl**.
 
